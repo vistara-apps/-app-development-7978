@@ -1,541 +1,359 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Plus, X } from 'lucide-react';
+import { useState } from "react"
+import { FormInput } from "./ui/FormInput"
+import { CTAButton } from "./ui/CTAButton"
+import { Plus, Trash2 } from "lucide-react"
 
-const CVForm = ({ onSubmit, onBack, initialData = {} }) => {
-  const [formData, setFormData] = useState({
-    // Personal Information
-    fullName: initialData.fullName || '',
-    email: initialData.email || '',
-    phone: initialData.phone || '',
-    location: initialData.location || '',
-    website: initialData.website || '',
-    summary: initialData.summary || '',
-    
-    // Experience
-    experience: initialData.experience || [
-      { title: '', company: '', location: '', startDate: '', endDate: '', current: false, description: '' }
-    ],
-    
-    // Education
-    education: initialData.education || [
-      { degree: '', school: '', location: '', startDate: '', endDate: '', gpa: '' }
-    ],
-    
-    // Skills
-    skills: initialData.skills || [''],
-    
-    // Additional sections
-    languages: initialData.languages || [''],
-    certifications: initialData.certifications || [''],
-  });
+export function CVForm({ formData, setFormData, onNext }) {
+  const [currentStep, setCurrentStep] = useState(0)
 
-  const [currentSection, setCurrentSection] = useState(0);
-  const sections = ['Personal', 'Experience', 'Education', 'Skills'];
+  const steps = [
+    { id: 'personal', title: 'Personal Information' },
+    { id: 'experience', title: 'Work Experience' },
+    { id: 'education', title: 'Education' },
+    { id: 'skills', title: 'Skills' },
+  ]
 
-  const handleInputChange = (field, value) => {
+  const updatePersonalInfo = (field, value) => {
     setFormData(prev => ({
       ...prev,
-      [field]: value
-    }));
-  };
+      personalInfo: {
+        ...prev.personalInfo,
+        [field]: value
+      }
+    }))
+  }
 
-  const handleArrayChange = (arrayName, index, field, value) => {
+  const addExperience = () => {
     setFormData(prev => ({
       ...prev,
-      [arrayName]: prev[arrayName].map((item, i) => 
-        i === index 
-          ? typeof item === 'string' 
-            ? value 
-            : { ...item, [field]: value }
-          : item
+      experience: [
+        ...prev.experience,
+        { jobTitle: '', company: '', startDate: '', endDate: '', description: '' }
+      ]
+    }))
+  }
+
+  const updateExperience = (index, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      experience: prev.experience.map((exp, i) => 
+        i === index ? { ...exp, [field]: value } : exp
       )
-    }));
-  };
+    }))
+  }
 
-  const addArrayItem = (arrayName, defaultItem = '') => {
+  const removeExperience = (index) => {
     setFormData(prev => ({
       ...prev,
-      [arrayName]: [...prev[arrayName], defaultItem]
-    }));
-  };
+      experience: prev.experience.filter((_, i) => i !== index)
+    }))
+  }
 
-  const removeArrayItem = (arrayName, index) => {
+  const addEducation = () => {
     setFormData(prev => ({
       ...prev,
-      [arrayName]: prev[arrayName].filter((_, i) => i !== index)
-    }));
-  };
+      education: [
+        ...prev.education,
+        { degree: '', institution: '', graduationYear: '' }
+      ]
+    }))
+  }
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit(formData);
-  };
+  const updateEducation = (index, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      education: prev.education.map((edu, i) => 
+        i === index ? { ...edu, [field]: value } : edu
+      )
+    }))
+  }
 
-  const renderPersonalSection = () => (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-semibold text-gray-900">Personal Information</h2>
-      
-      <div className="grid md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
-          <input
-            type="text"
-            required
-            className="form-input"
-            value={formData.fullName}
-            onChange={(e) => handleInputChange('fullName', e.target.value)}
-            placeholder="John Doe"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
-          <input
-            type="email"
-            required
-            className="form-input"
-            value={formData.email}
-            onChange={(e) => handleInputChange('email', e.target.value)}
-            placeholder="john@example.com"
-          />
-        </div>
-      </div>
+  const removeEducation = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      education: prev.education.filter((_, i) => i !== index)
+    }))
+  }
 
-      <div className="grid md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Phone</label>
-          <input
-            type="tel"
-            className="form-input"
-            value={formData.phone}
-            onChange={(e) => handleInputChange('phone', e.target.value)}
-            placeholder="+1 (555) 123-4567"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Location</label>
-          <input
-            type="text"
-            className="form-input"
-            value={formData.location}
-            onChange={(e) => handleInputChange('location', e.target.value)}
-            placeholder="City, State"
-          />
-        </div>
-      </div>
+  const updateSkills = (skillsString) => {
+    setFormData(prev => ({
+      ...prev,
+      skills: skillsString.split(',').map(skill => skill.trim()).filter(skill => skill)
+    }))
+  }
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Website/Portfolio</label>
-        <input
-          type="url"
-          className="form-input"
-          value={formData.website}
-          onChange={(e) => handleInputChange('website', e.target.value)}
-          placeholder="https://yourwebsite.com"
-        />
-      </div>
+  const isStepValid = () => {
+    switch (currentStep) {
+      case 0:
+        return formData.personalInfo?.fullName && formData.personalInfo?.email
+      case 1:
+        return formData.experience.length > 0 && formData.experience.some(exp => exp.jobTitle && exp.company)
+      case 2:
+        return formData.education.length > 0 && formData.education.some(edu => edu.degree && edu.institution)
+      case 3:
+        return formData.skills.length > 0
+      default:
+        return false
+    }
+  }
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Professional Summary</label>
-        <textarea
-          className="form-input h-32"
-          value={formData.summary}
-          onChange={(e) => handleInputChange('summary', e.target.value)}
-          placeholder="Brief overview of your professional background and key achievements..."
-        />
-      </div>
-    </div>
-  );
+  const handleNext = () => {
+    if (currentStep < steps.length - 1) {
+      setCurrentStep(currentStep + 1)
+    } else {
+      onNext()
+    }
+  }
 
-  const renderExperienceSection = () => (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-semibold text-gray-900">Work Experience</h2>
-        <button
-          type="button"
-          onClick={() => addArrayItem('experience', { 
-            title: '', company: '', location: '', startDate: '', endDate: '', current: false, description: '' 
-          })}
-          className="flex items-center gap-2 text-primary hover:text-primary/80 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          Add Experience
-        </button>
-      </div>
+  const handlePrevious = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1)
+    }
+  }
 
-      {formData.experience.map((exp, index) => (
-        <div key={index} className="bg-gray-50 rounded-lg p-6 relative">
-          {formData.experience.length > 1 && (
-            <button
-              type="button"
-              onClick={() => removeArrayItem('experience', index)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-red-500"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-
-          <div className="grid md:grid-cols-2 gap-4 mb-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Job Title *</label>
-              <input
-                type="text"
-                required
-                className="form-input"
-                value={exp.title}
-                onChange={(e) => handleArrayChange('experience', index, 'title', e.target.value)}
-                placeholder="Software Engineer"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Company *</label>
-              <input
-                type="text"
-                required
-                className="form-input"
-                value={exp.company}
-                onChange={(e) => handleArrayChange('experience', index, 'company', e.target.value)}
-                placeholder="Tech Company Inc."
-              />
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-4 mb-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
-              <input
-                type="month"
-                className="form-input"
-                value={exp.startDate}
-                onChange={(e) => handleArrayChange('experience', index, 'startDate', e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">End Date</label>
-              <input
-                type="month"
-                className="form-input"
-                value={exp.endDate}
-                onChange={(e) => handleArrayChange('experience', index, 'endDate', e.target.value)}
-                disabled={exp.current}
-              />
-            </div>
-            <div className="flex items-end">
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input
-                  type="checkbox"
-                  checked={exp.current}
-                  onChange={(e) => handleArrayChange('experience', index, 'current', e.target.checked)}
-                  className="rounded border-gray-300 text-primary focus:ring-primary"
-                />
-                Current Position
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <textarea
-              className="form-input h-24"
-              value={exp.description}
-              onChange={(e) => handleArrayChange('experience', index, 'description', e.target.value)}
-              placeholder="• Achieved X by implementing Y
-• Led team of Z to deliver..."
+  const renderStep = () => {
+    switch (currentStep) {
+      case 0:
+        return (
+          <div className="space-y-6">
+            <FormInput
+              label="Full Name"
+              required
+              placeholder="John Doe"
+              value={formData.personalInfo?.fullName || ''}
+              onChange={(value) => updatePersonalInfo('fullName', value)}
+            />
+            <FormInput
+              label="Email Address"
+              required
+              placeholder="john.doe@example.com"
+              value={formData.personalInfo?.email || ''}
+              onChange={(value) => updatePersonalInfo('email', value)}
+            />
+            <FormInput
+              label="Phone Number"
+              placeholder="+1 (555) 123-4567"
+              value={formData.personalInfo?.phone || ''}
+              onChange={(value) => updatePersonalInfo('phone', value)}
+            />
+            <FormInput
+              label="Location"
+              placeholder="New York, NY"
+              value={formData.personalInfo?.location || ''}
+              onChange={(value) => updatePersonalInfo('location', value)}
+            />
+            <FormInput
+              label="Professional Summary"
+              variant="textarea"
+              placeholder="Brief overview of your professional background and key achievements..."
+              value={formData.personalInfo?.summary || ''}
+              onChange={(value) => updatePersonalInfo('summary', value)}
             />
           </div>
-        </div>
-      ))}
-    </div>
-  );
+        )
 
-  const renderEducationSection = () => (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-semibold text-gray-900">Education</h2>
-        <button
-          type="button"
-          onClick={() => addArrayItem('education', { 
-            degree: '', school: '', location: '', startDate: '', endDate: '', gpa: '' 
-          })}
-          className="flex items-center gap-2 text-primary hover:text-primary/80 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          Add Education
-        </button>
-      </div>
-
-      {formData.education.map((edu, index) => (
-        <div key={index} className="bg-gray-50 rounded-lg p-6 relative">
-          {formData.education.length > 1 && (
-            <button
-              type="button"
-              onClick={() => removeArrayItem('education', index)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-red-500"
+      case 1:
+        return (
+          <div className="space-y-6">
+            {formData.experience.map((exp, index) => (
+              <div key={index} className="border border-slate-200 rounded-lg p-4 space-y-4">
+                <div className="flex justify-between items-center">
+                  <h3 className="font-medium text-slate-900">Experience {index + 1}</h3>
+                  {formData.experience.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeExperience(index)}
+                      className="text-red-500 hover:text-red-700"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormInput
+                    label="Job Title"
+                    placeholder="Software Engineer"
+                    value={exp.jobTitle}
+                    onChange={(value) => updateExperience(index, 'jobTitle', value)}
+                  />
+                  <FormInput
+                    label="Company"
+                    placeholder="Tech Corp"
+                    value={exp.company}
+                    onChange={(value) => updateExperience(index, 'company', value)}
+                  />
+                  <FormInput
+                    label="Start Date"
+                    placeholder="Jan 2020"
+                    value={exp.startDate}
+                    onChange={(value) => updateExperience(index, 'startDate', value)}
+                  />
+                  <FormInput
+                    label="End Date"
+                    placeholder="Present"
+                    value={exp.endDate}
+                    onChange={(value) => updateExperience(index, 'endDate', value)}
+                  />
+                </div>
+                <FormInput
+                  label="Job Description"
+                  variant="textarea"
+                  placeholder="Describe your key responsibilities and achievements..."
+                  value={exp.description}
+                  onChange={(value) => updateExperience(index, 'description', value)}
+                />
+              </div>
+            ))}
+            <CTAButton
+              variant="secondary"
+              onClick={addExperience}
+              className="w-full"
             >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-
-          <div className="grid md:grid-cols-2 gap-4 mb-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Degree/Certificate *</label>
-              <input
-                type="text"
-                required
-                className="form-input"
-                value={edu.degree}
-                onChange={(e) => handleArrayChange('education', index, 'degree', e.target.value)}
-                placeholder="Bachelor of Science in Computer Science"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">School/Institution *</label>
-              <input
-                type="text"
-                required
-                className="form-input"
-                value={edu.school}
-                onChange={(e) => handleArrayChange('education', index, 'school', e.target.value)}
-                placeholder="University of Technology"
-              />
-            </div>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Another Experience
+            </CTAButton>
           </div>
+        )
 
-          <div className="grid md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Start Year</label>
-              <input
-                type="month"
-                className="form-input"
-                value={edu.startDate}
-                onChange={(e) => handleArrayChange('education', index, 'startDate', e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">End Year</label>
-              <input
-                type="month"
-                className="form-input"
-                value={edu.endDate}
-                onChange={(e) => handleArrayChange('education', index, 'endDate', e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">GPA (Optional)</label>
-              <input
-                type="text"
-                className="form-input"
-                value={edu.gpa}
-                onChange={(e) => handleArrayChange('education', index, 'gpa', e.target.value)}
-                placeholder="3.8/4.0"
-              />
-            </div>
+      case 2:
+        return (
+          <div className="space-y-6">
+            {formData.education.map((edu, index) => (
+              <div key={index} className="border border-slate-200 rounded-lg p-4 space-y-4">
+                <div className="flex justify-between items-center">
+                  <h3 className="font-medium text-slate-900">Education {index + 1}</h3>
+                  {formData.education.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeEducation(index)}
+                      className="text-red-500 hover:text-red-700"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormInput
+                    label="Degree"
+                    placeholder="Bachelor of Science in Computer Science"
+                    value={edu.degree}
+                    onChange={(value) => updateEducation(index, 'degree', value)}
+                  />
+                  <FormInput
+                    label="Institution"
+                    placeholder="University of Technology"
+                    value={edu.institution}
+                    onChange={(value) => updateEducation(index, 'institution', value)}
+                  />
+                  <FormInput
+                    label="Graduation Year"
+                    placeholder="2020"
+                    value={edu.graduationYear}
+                    onChange={(value) => updateEducation(index, 'graduationYear', value)}
+                  />
+                </div>
+              </div>
+            ))}
+            <CTAButton
+              variant="secondary"
+              onClick={addEducation}
+              className="w-full"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Another Education
+            </CTAButton>
           </div>
-        </div>
-      ))}
-    </div>
-  );
+        )
 
-  const renderSkillsSection = () => (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-semibold text-gray-900">Skills & Additional Information</h2>
-      
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <label className="block text-sm font-medium text-gray-700">Technical Skills</label>
-          <button
-            type="button"
-            onClick={() => addArrayItem('skills', '')}
-            className="flex items-center gap-1 text-primary hover:text-primary/80 text-sm font-medium"
-          >
-            <Plus className="w-3 h-3" />
-            Add Skill
-          </button>
-        </div>
-        <div className="space-y-2">
-          {formData.skills.map((skill, index) => (
-            <div key={index} className="flex items-center gap-2">
-              <input
-                type="text"
-                className="form-input flex-1"
-                value={skill}
-                onChange={(e) => handleArrayChange('skills', index, null, e.target.value)}
-                placeholder="JavaScript, React, Node.js..."
-              />
-              {formData.skills.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => removeArrayItem('skills', index)}
-                  className="text-gray-400 hover:text-red-500 p-2"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
+      case 3:
+        return (
+          <div className="space-y-6">
+            <FormInput
+              label="Skills"
+              variant="textarea"
+              placeholder="Enter your skills separated by commas (e.g., JavaScript, React, Node.js, Python, SQL)"
+              value={formData.skills.join(', ')}
+              onChange={updateSkills}
+            />
+            <div className="text-sm text-slate-600">
+              <p>Tip: Include both technical and soft skills relevant to your target position.</p>
             </div>
-          ))}
-        </div>
-      </div>
+            {formData.skills.length > 0 && (
+              <div>
+                <h4 className="text-sm font-medium text-slate-700 mb-2">Preview:</h4>
+                <div className="flex flex-wrap gap-2">
+                  {formData.skills.map((skill, index) => (
+                    <span
+                      key={index}
+                      className="bg-slate-100 text-slate-700 px-2 py-1 rounded-sm text-sm"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )
 
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <label className="block text-sm font-medium text-gray-700">Languages</label>
-          <button
-            type="button"
-            onClick={() => addArrayItem('languages', '')}
-            className="flex items-center gap-1 text-primary hover:text-primary/80 text-sm font-medium"
-          >
-            <Plus className="w-3 h-3" />
-            Add Language
-          </button>
-        </div>
-        <div className="space-y-2">
-          {formData.languages.map((language, index) => (
-            <div key={index} className="flex items-center gap-2">
-              <input
-                type="text"
-                className="form-input flex-1"
-                value={language}
-                onChange={(e) => handleArrayChange('languages', index, null, e.target.value)}
-                placeholder="English (Native), Spanish (Fluent)..."
-              />
-              {formData.languages.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => removeArrayItem('languages', index)}
-                  className="text-gray-400 hover:text-red-500 p-2"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <label className="block text-sm font-medium text-gray-700">Certifications</label>
-          <button
-            type="button"
-            onClick={() => addArrayItem('certifications', '')}
-            className="flex items-center gap-1 text-primary hover:text-primary/80 text-sm font-medium"
-          >
-            <Plus className="w-3 h-3" />
-            Add Certification
-          </button>
-        </div>
-        <div className="space-y-2">
-          {formData.certifications.map((cert, index) => (
-            <div key={index} className="flex items-center gap-2">
-              <input
-                type="text"
-                className="form-input flex-1"
-                value={cert}
-                onChange={(e) => handleArrayChange('certifications', index, null, e.target.value)}
-                placeholder="AWS Certified Developer, PMP..."
-              />
-              {formData.certifications.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => removeArrayItem('certifications', index)}
-                  className="text-gray-400 hover:text-red-500 p-2"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderCurrentSection = () => {
-    switch (currentSection) {
-      case 0: return renderPersonalSection();
-      case 1: return renderExperienceSection();
-      case 2: return renderEducationSection();
-      case 3: return renderSkillsSection();
-      default: return renderPersonalSection();
+      default:
+        return null
     }
-  };
+  }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="max-w-2xl mx-auto">
+      {/* Progress indicator */}
       <div className="mb-8">
-        <button
-          onClick={onBack}
-          className="flex items-center gap-2 text-gray-600 hover:text-primary mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Home
-        </button>
-
-        {/* Progress indicator */}
-        <div className="flex items-center justify-between mb-8">
-          {sections.map((section, index) => (
-            <div key={section} className="flex items-center">
-              <div 
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
-                  index <= currentSection 
-                    ? 'bg-primary text-white' 
-                    : 'bg-gray-200 text-gray-500'
+        <div className="flex items-center justify-between mb-4">
+          {steps.map((step, index) => (
+            <div
+              key={step.id}
+              className={`flex items-center ${index < steps.length - 1 ? 'flex-1' : ''}`}
+            >
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                  index <= currentStep
+                    ? 'bg-primary text-white'
+                    : 'bg-slate-200 text-slate-600'
                 }`}
               >
                 {index + 1}
               </div>
-              <span className={`ml-2 text-sm font-medium ${
-                index === currentSection ? 'text-primary' : 'text-gray-500'
-              }`}>
-                {section}
-              </span>
-              {index < sections.length - 1 && (
-                <div className={`w-8 md:w-16 h-0.5 mx-4 ${
-                  index < currentSection ? 'bg-primary' : 'bg-gray-200'
-                }`} />
+              {index < steps.length - 1 && (
+                <div
+                  className={`flex-1 h-1 mx-2 ${
+                    index < currentStep ? 'bg-primary' : 'bg-slate-200'
+                  }`}
+                />
               )}
             </div>
           ))}
         </div>
+        <h2 className="text-heading text-center">{steps[currentStep].title}</h2>
       </div>
 
-      <form onSubmit={handleSubmit}>
-        <div className="card mb-8">
-          {renderCurrentSection()}
-        </div>
+      {/* Form content */}
+      <div className="mb-8">
+        {renderStep()}
+      </div>
 
-        {/* Navigation buttons */}
-        <div className="flex justify-between">
-          <button
-            type="button"
-            onClick={() => setCurrentSection(Math.max(0, currentSection - 1))}
-            disabled={currentSection === 0}
-            className="btn-secondary disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Previous
-          </button>
-
-          {currentSection < sections.length - 1 ? (
-            <button
-              type="button"
-              onClick={() => setCurrentSection(currentSection + 1)}
-              className="btn-primary flex items-center gap-2"
-            >
-              Next
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          ) : (
-            <button
-              type="submit"
-              className="btn-primary flex items-center gap-2"
-            >
-              Choose Template
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      </form>
+      {/* Navigation buttons */}
+      <div className="flex justify-between">
+        <CTAButton
+          variant="secondary"
+          onClick={handlePrevious}
+          disabled={currentStep === 0}
+        >
+          Previous
+        </CTAButton>
+        <CTAButton
+          onClick={handleNext}
+          disabled={!isStepValid()}
+        >
+          {currentStep === steps.length - 1 ? 'Select Template' : 'Next'}
+        </CTAButton>
+      </div>
     </div>
-  );
-};
-
-export default CVForm;
+  )
+}

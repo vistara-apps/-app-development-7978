@@ -1,206 +1,95 @@
-import React, { useState } from 'react';
-import { ArrowLeft, Crown, Check } from 'lucide-react';
+import { useState } from "react"
+import { TemplateCard } from "./ui/TemplateCard"
+import { CTAButton } from "./ui/CTAButton"
 
-const TemplateGallery = ({ onTemplateSelect, onBack }) => {
-  const [selectedCategory, setSelectedCategory] = useState('all');
+const TEMPLATES = [
+  {
+    templateId: 'modern-1',
+    name: 'Modern Professional',
+    category: 'Business',
+    isPremium: false,
+    previewUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI2MCIgdmlld0JveD0iMCAwIDIwMCAyNjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjYwIiBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjZTVlN2ViIi8+CjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxNSIgZmlsbD0iIzMzNzNkYyIvPgo8cmVjdCB4PSIyMCIgeT0iNDUiIHdpZHRoPSIxMjAiIGhlaWdodD0iOCIgZmlsbD0iI2Y5ZmFmYiIvPgo8cmVjdCB4PSIyMCIgeT0iNjUiIHdpZHRoPSIxNjAiIGhlaWdodD0iMTAiIGZpbGw9IiNmMWY1ZjkiLz4KPHJJY3QgeD0iMjAiIHk9Ijg1IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZjFmNWY5Ii8+CjxyZWN0IHg9IjIwIiB5PSIxMTAiIHdpZHRoPSI4MCIgaGVpZ2h0PSI4IiBmaWxsPSIjMzM3M2RjIi8+CjxyZWN0IHg9IjIwIiB5PSIxMzAiIHdpZHRoPSIxNDAiIGhlaWdodD0iOCIgZmlsbD0iI2Y5ZmFmYiIvPgo8cmVjdCB4PSIyMCIgeT0iMTUwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmOWZhZmIiLz4KPHJJY3QgeD0iMjAiIHk9IjE3NSIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgiIGZpbGw9IiMzMzczZGMiLz4KPHJJY3QgeD0iMjAiIHk9IjE5NSIgd2lkdGg9IjEwMCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjlmYWZiIi8+CjxyZWN0IHg9IjIwIiB5PSIyMjAiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2IiBmaWxsPSIjZWZmNmZmIi8+CjxyZWN0IHg9IjkwIiB5PSIyMjAiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2IiBmaWxsPSIjZWZmNmZmIi8+CjxyZWN0IHg9IjIwIiB5PSIyMzAiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2IiBmaWxsPSIjZWZmNmZmIi8+Cjwvc3ZnPgo='
+  },
+  {
+    templateId: 'creative-1',
+    name: 'Creative Designer',
+    category: 'Creative',
+    isPremium: true,
+    previewUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI2MCIgdmlld0JveD0iMCAwIDIwMCAyNjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjYwIiBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjZTVlN2ViIi8+CjxyZWN0IHdpZHRoPSI2MCIgaGVpZ2h0PSIyNjAiIGZpbGw9IiNmOTc5MTYiLz4KPHJJY3QgeD0iNzAiIHk9IjIwIiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjE1IiBmaWxsPSIjZjk3OTE2Ii8+CjxyZWN0IHg9IjcwIiB5PSI0NSIgd2lkdGg9IjkwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmOWZhZmIiLz4KPHJJY3QgeD0iNzAiIHk9IjY1IiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZjFmNWY5Ii8+CjxyZWN0IHg9IjcwIiB5PSI4NSIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI2YxZjVmOSIvPgo8cmVjdCB4PSI3MCIgeT0iMTEwIiB3aWR0aD0iNjAiIGhlaWdodD0iOCIgZmlsbD0iI2Y5NzkxNiIvPgo8cmVjdCB4PSI3MCIgeT0iMTMwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmOWZhZmIiLz4KPHJJY3QgeD0iNzAiIHk9IjE1MCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmOWZhZmIiLz4KPHJJY3QgeD0iMTAiIHk9IjIwIiB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIyMCIgZmlsbD0iI2ZmZiIvPgo8cmVjdCB4PSIxMCIgeT0iNzAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI4IiBmaWxsPSIjZmZmIi8+CjxyZWN0IHg9IjEwIiB5PSI4NSIgd2lkdGg9IjMwIiBoZWlnaHQ9IjYiIGZpbGw9IiNmZmYiLz4KPHJJY3QgeD0iMTAiIHk9IjExMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmZmYiLz4KPHJJY3QgeD0iMTAiIHk9IjEyNSIgd2lkdGg9IjMwIiBoZWlnaHQ9IjYiIGZpbGw9IiNmZmYiLz4KPC9zdmc+Cg=='
+  },
+  {
+    templateId: 'tech-1',
+    name: 'Tech Professional',
+    category: 'Technology',
+    isPremium: false,
+    previewUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI2MCIgdmlld0JveD0iMCAwIDIwMCAyNjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjYwIiBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjZTVlN2ViIi8+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iNDAiIGZpbGw9IiMxZTI5M2IiLz4KPHJJY3QgeD0iMjAiIHk9IjEwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyIiBmaWxsPSIjZmZmIi8+CjxyZWN0IHg9IjIwIiB5PSIyNSIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmZmYiLz4KPHJJY3QgeD0iMjAiIHk9IjU1IiB3aWR0aD0iODAiIGhlaWdodD0iOCIgZmlsbD0iIzFlMjkzYiIvPgo8cmVjdCB4PSIyMCIgeT0iNzUiIHdpZHRoPSIxNjAiIGhlaWdodD0iMTAiIGZpbGw9IiNmMWY1ZjkiLz4KPHJJY3QgeD0iMjAiIHk9Ijk1IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZjFmNWY5Ii8+CjxyZWN0IHg9IjIwIiB5PSIxMjAiIHdpZHRoPSI4MCIgaGVpZ2h0PSI4IiBmaWxsPSIjMWUyOTNiIi8+CjxyZWN0IHg9IjIwIiB5PSIxNDAiIHdpZHRoPSIxNDAiIGhlaWdodD0iOCIgZmlsbD0iI2Y5ZmFmYiIvPgo8cmVjdCB4PSIyMCIgeT0iMTYwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmOWZhZmIiLz4KPHJJY3QgeD0iMjAiIHk9IjE4NSIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgiIGZpbGw9IiMxZTI5M2IiLz4KPHJJY3QgeD0iMjAiIHk9IjIwNSIgd2lkdGg9IjEwMCIgaGVpZ2h0PSI4IiBmaWxsPSIjZjlmYWZiIi8+CjxyZWN0IHg9IjIwIiB5PSIyMzAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI2IiBmaWxsPSIjMzMzIi8+CjxyZWN0IHg9IjcwIiB5PSIyMzAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI2IiBmaWxsPSIjMzMzIi8+CjxyZWN0IHg9IjEyMCIgeT0iMjMwIiB3aWR0aD0iNDAiIGhlaWdodD0iNiIgZmlsbD0iIzMzMyIvPgo8L3N2Zz4K'
+  },
+  {
+    templateId: 'executive-1',
+    name: 'Executive Suite',
+    category: 'Executive',
+    isPremium: true,
+    previewUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI2MCIgdmlld0JveD0iMCAwIDIwMCAyNjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjYwIiBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjZTVlN2ViIi8+CjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxNSIgZmlsbD0iIzM3NDE1MSIvPgo8bGluZSB4MT0iMjAiIHkxPSI1MCIgeDI9IjE4MCIgeTI9IjUwIiBzdHJva2U9IiMzNzQxNTEiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSIyMCIgeT0iNjAiIHdpZHRoPSIxMjAiIGhlaWdodD0iOCIgZmlsbD0iI2Y5ZmFmYiIvPgo8cmVjdCB4PSIyMCIgeT0iODAiIHdpZHRoPSIxNjAiIGhlaWdodD0iMTAiIGZpbGw9IiNmMWY1ZjkiLz4KPHJJY3QgeD0iMjAiIHk9IjEwMCIgd2lkdGg9IjE1MCIgaGVpZ2h0PSIxMCIgZmlsbD0iI2YxZjVmOSIvPgo8bGluZSB4MT0iMjAiIHkxPSIxMjUiIHgyPSIxODAiIHkyPSIxMjUiIHN0cm9rZT0iIzM3NDE1MSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjIwIiB5PSIxMzUiIHdpZHRoPSI4MCIgaGVpZ2h0PSI4IiBmaWxsPSIjMzc0MTUxIi8+CjxyZWN0IHg9IjIwIiB5PSIxNTUiIHdpZHRoPSIxNDAiIGhlaWdodD0iOCIgZmlsbD0iI2Y5ZmFmYiIvPgo8cmVjdCB4PSIyMCIgeT0iMTc1IiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjgiIGZpbGw9IiNmOWZhZmIiLz4KPGxpbmUgeDE9IjIwIiB5MT0iMjAwIiB4Mj0iMTgwIiB5Mj0iMjAwIiBzdHJva2U9IiMzNzQxNTEiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSIyMCIgeT0iMjEwIiB3aWR0aD0iNDAiIGhlaWdodD0iNiIgZmlsbD0iIzY2NzM4NSIvPgo8cmVjdCB4PSI3MCIgeT0iMjEwIiB3aWR0aD0iNDAiIGhlaWdodD0iNiIgZmlsbD0iIzY2NzM4NSIvPgo8cmVjdCB4PSIxMjAiIHk9IjIxMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjYiIGZpbGw9IiM2NjczODUiLz4KPC9zdmc+Cg=='
+  }
+]
 
-  const templates = [
-    {
-      id: 1,
-      name: 'Modern Professional',
-      category: 'business',
-      isPremium: false,
-      previewUrl: '/api/placeholder/300/400',
-      description: 'Clean and professional design perfect for corporate roles'
-    },
-    {
-      id: 2,
-      name: 'Creative Designer',
-      category: 'creative',
-      isPremium: true,
-      previewUrl: '/api/placeholder/300/400',
-      description: 'Bold and creative layout for design and creative professionals'
-    },
-    {
-      id: 3,
-      name: 'Tech Specialist',
-      category: 'tech',
-      isPremium: false,
-      previewUrl: '/api/placeholder/300/400',
-      description: 'Technical and structured format ideal for IT professionals'
-    },
-    {
-      id: 4,
-      name: 'Executive Premium',
-      category: 'business',
-      isPremium: true,
-      previewUrl: '/api/placeholder/300/400',
-      description: 'Elegant and sophisticated design for senior executives'
-    },
-    {
-      id: 5,
-      name: 'Minimalist',
-      category: 'general',
-      isPremium: false,
-      previewUrl: '/api/placeholder/300/400',
-      description: 'Simple and clean design that works for any industry'
-    },
-    {
-      id: 6,
-      name: 'Creative Portfolio',
-      category: 'creative',
-      isPremium: true,
-      previewUrl: '/api/placeholder/300/400',
-      description: 'Showcase your creativity with this portfolio-style template'
-    }
-  ];
-
-  const categories = [
-    { id: 'all', name: 'All Templates' },
-    { id: 'business', name: 'Business' },
-    { id: 'tech', name: 'Technology' },
-    { id: 'creative', name: 'Creative' },
-    { id: 'general', name: 'General' }
-  ];
-
-  const filteredTemplates = selectedCategory === 'all' 
-    ? templates 
-    : templates.filter(template => template.category === selectedCategory);
-
-  const TemplateCard = ({ template }) => (
-    <div className="bg-surface rounded-lg shadow-card overflow-hidden hover:shadow-lg transition-shadow duration-200">
-      {/* Template preview */}
-      <div className="relative bg-gray-100 aspect-[3/4] flex items-center justify-center">
-        <div className="w-48 h-64 bg-white rounded shadow-sm flex flex-col p-4 text-xs">
-          {/* Mock CV preview */}
-          <div className="h-4 bg-gray-800 rounded mb-2"></div>
-          <div className="h-2 bg-gray-400 rounded w-3/4 mb-4"></div>
-          
-          <div className="space-y-3 flex-1">
-            <div>
-              <div className="h-2 bg-gray-600 rounded w-1/2 mb-1"></div>
-              <div className="h-1 bg-gray-300 rounded w-full mb-1"></div>
-              <div className="h-1 bg-gray-300 rounded w-4/5 mb-1"></div>
-              <div className="h-1 bg-gray-300 rounded w-3/4"></div>
-            </div>
-            
-            <div>
-              <div className="h-2 bg-gray-600 rounded w-1/2 mb-1"></div>
-              <div className="h-1 bg-gray-300 rounded w-full mb-1"></div>
-              <div className="h-1 bg-gray-300 rounded w-5/6"></div>
-            </div>
-            
-            <div>
-              <div className="h-2 bg-gray-600 rounded w-1/3 mb-1"></div>
-              <div className="space-y-1">
-                <div className="h-1 bg-gray-300 rounded w-4/5"></div>
-                <div className="h-1 bg-gray-300 rounded w-3/5"></div>
-                <div className="h-1 bg-gray-300 rounded w-2/3"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        {template.isPremium && (
-          <div className="absolute top-3 right-3 bg-accent text-white px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1">
-            <Crown className="w-3 h-3" />
-            Premium
-          </div>
-        )}
-      </div>
-
-      {/* Template info */}
-      <div className="p-4">
-        <div className="flex items-start justify-between mb-2">
-          <h3 className="font-medium text-gray-900">{template.name}</h3>
-          <span className="text-sm text-gray-500 capitalize bg-gray-100 px-2 py-1 rounded">
-            {template.category}
-          </span>
-        </div>
-        
-        <p className="text-sm text-gray-600 mb-4">{template.description}</p>
-        
-        <button
-          onClick={() => onTemplateSelect(template)}
-          className="w-full btn-primary flex items-center justify-center gap-2"
-        >
-          <Check className="w-4 h-4" />
-          Use This Template
-          {template.isPremium && <span className="text-xs">($1)</span>}
-        </button>
-      </div>
-    </div>
-  );
+export function TemplateGallery({ selectedTemplate, onTemplateSelect, onNext }) {
+  const [filter, setFilter] = useState('All')
+  
+  const categories = ['All', ...new Set(TEMPLATES.map(t => t.category))]
+  
+  const filteredTemplates = filter === 'All' 
+    ? TEMPLATES 
+    : TEMPLATES.filter(t => t.category === filter)
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <div className="mb-8">
-        <button
-          onClick={onBack}
-          className="flex items-center gap-2 text-gray-600 hover:text-primary mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Form
-        </button>
-
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-semibold text-gray-900 mb-4">Choose Your Template</h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Select from our collection of professional CV templates. All templates are ATS-compatible and designed to make you stand out.
-          </p>
-        </div>
-
-        {/* Category filters */}
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
-          {categories.map(category => (
-            <button
-              key={category.id}
-              onClick={() => setSelectedCategory(category.id)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                selectedCategory === category.id
-                  ? 'bg-primary text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              {category.name}
-            </button>
-          ))}
-        </div>
+    <div className="max-w-6xl mx-auto">
+      <div className="text-center mb-8">
+        <h2 className="text-display mb-4">Choose Your Template</h2>
+        <p className="text-slate-600 max-w-2xl mx-auto">
+          Select a professional template that best represents your industry and personal style.
+        </p>
       </div>
 
-      {/* Templates grid */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-        {filteredTemplates.map(template => (
-          <TemplateCard key={template.id} template={template} />
+      {/* Category filter */}
+      <div className="flex flex-wrap justify-center gap-2 mb-8">
+        {categories.map(category => (
+          <button
+            key={category}
+            onClick={() => setFilter(category)}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              filter === category
+                ? 'bg-primary text-white'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            {category}
+          </button>
         ))}
       </div>
 
-      {/* Info section */}
-      <div className="bg-surface rounded-lg shadow-card p-6 text-center">
-        <h3 className="text-lg font-medium text-gray-900 mb-2">
-          All Templates Include:
-        </h3>
-        <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-600">
-          <div className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-green-500" />
-            ATS-Compatible Format
-          </div>
-          <div className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-green-500" />
-            Professional Design
-          </div>
-          <div className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-green-500" />
-            Instant PDF Download
-          </div>
-          <div className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-green-500" />
-            Mobile Optimized
-          </div>
-        </div>
+      {/* Template grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+        {filteredTemplates.map(template => (
+          <TemplateCard
+            key={template.templateId}
+            template={template}
+            selected={selectedTemplate?.templateId === template.templateId}
+            onClick={onTemplateSelect}
+          />
+        ))}
+      </div>
+
+      {/* Continue button */}
+      <div className="flex justify-center">
+        <CTAButton
+          onClick={onNext}
+          disabled={!selectedTemplate}
+          size="lg"
+        >
+          Preview & Generate CV
+        </CTAButton>
       </div>
     </div>
-  );
-};
-
-export default TemplateGallery;
+  )
+}

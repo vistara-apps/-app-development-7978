@@ -17,13 +17,18 @@ export default {
         'md': '8px',
         'sm': '4px',
       },
+      boxShadow: {
+        'card': '0 4px 12px hsla(210, 30%, 5%, 0.08)',
+      },
       spacing: {
         'lg': '20px',
         'md': '16px',
         'sm': '8px',
       },
-      boxShadow: {
-        'card': '0 4px 12px hsla(210, 30%, 5%, 0.08)',
+      fontSize: {
+        'display': ['1.875rem', { lineHeight: '2.25rem', fontWeight: '600' }],
+        'heading': ['1.25rem', { lineHeight: '1.75rem', fontWeight: '500' }],
+        'body': ['1rem', { lineHeight: '1.75rem' }],
       },
       animation: {
         'fade-in': 'fadeIn 200ms cubic-bezier(0.4, 0, 0.2, 1)',
